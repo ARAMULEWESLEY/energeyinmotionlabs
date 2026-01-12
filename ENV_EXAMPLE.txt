@@ -1,0 +1,17 @@
+# Database
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=rockefeller
+DATABASE_URL=postgresql://postgres:postgres@postgres:5432/rockefeller
+
+# JWT
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+JWT_EXPIRES_IN=7d
+
+# API
+PORT=3000
+NODE_ENV=development
+
+# Frontend
+VITE_API_URL=http://localhost:3000
+

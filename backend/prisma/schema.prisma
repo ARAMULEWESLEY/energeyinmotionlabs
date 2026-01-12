@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FOUNDER
+  INVESTOR
+  ADMIN
+}
+
+enum DemoStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  role      Role     @default(FOUNDER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  startup   Startup?
+  interests Interest[]
+}
+
+model Startup {
+  id              String      @id @default(cuid())
+  companyName     String
+  description     String
+  industry        String
+  tractionMetrics String?
+  pitchDeckUrl    String?
+  demoVideoUrl    String?
+  status          DemoStatus  @default(PENDING)
+  founderId       String      @unique
+  founder         User        @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  interests       Interest[]
+  operations      OperatingServices?
+}
+
+model Interest {
+  id         String   @id @default(cuid())
+  investorId String
+  startupId  String
+  investor   User     @relation(fields: [investorId], references: [id], onDelete: Cascade)
+  startup    Startup  @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([investorId, startupId])
+  @@index([startupId])
+}
+
+model OperatingServices {
+  id         String   @id @default(cuid())
+  startupId  String   @unique
+  startup    Startup  @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  legal      Boolean  @default(false)
+  accounting Boolean  @default(false)
+  distribution Boolean @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
